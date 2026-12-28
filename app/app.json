@@ -7,7 +7,7 @@
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "ios": {
-      "bundleIdentifier": "com.shelfscan.app",
+      "bundleIdentifier": "com.kasperapps.skladno",
       "appleTeamId": "63LZ3RL82C",
       "infoPlist": {
         "NSCameraUsageDescription": "Камера нужна, чтобы снимать полки",
@@ -16,7 +16,7 @@
       "buildNumber": "1"
     },
     "android": {
-      "package": "com.shelfscan.app",
+      "package": "com.kasperapps.skladno",
       "permissions": [
         "android.permission.CAMERA"
       ],
@@ -30,7 +30,7 @@
         "foregroundImage": "./assets/adaptive.png",
         "backgroundColor": "#D9371E"
       },
-      "versionCode": 2
+      "versionCode": 3
     },
     "plugins": [
       "expo-router",
