@@ -1,0 +1,15 @@
+node_modules/
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+.kotlin/
+*.log
+*.tsbuildinfo
+/ios
+/android
+# родная часть модуля собирается, а OpenCV скачивает plugins/withOpenCV.js
+modules/*/android/build/
+modules/*/android/.cxx/
+modules/*/android/.gradle/
+modules/shelf-stitch/ios/vendor/
