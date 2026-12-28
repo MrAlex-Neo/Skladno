@@ -1,0 +1,60 @@
+{
+  "expo": {
+    "name": "Skladno",
+    "slug": "shelf-scan",
+    "scheme": "shelfscan",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "com.shelfscan.app",
+      "appleTeamId": "63LZ3RL82C",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Камера нужна, чтобы снимать полки",
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "buildNumber": "1"
+    },
+    "android": {
+      "package": "com.shelfscan.app",
+      "permissions": [
+        "android.permission.CAMERA"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.ACTIVITY_RECOGNITION",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive.png",
+        "backgroundColor": "#D9371E"
+      },
+      "versionCode": 1
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "imageWidth": 200,
+          "backgroundColor": "#D9371E"
+        }
+      ],
+      [
+        "expo-sensors",
+        {
+          "motionPermission": "Датчики помогают снимать полку ровно"
+        }
+      ],
+      "./plugins/withOpenCV",
+      "./plugins/withXcodeVersion"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "icon": "./assets/icon.png"
+  }
+}
