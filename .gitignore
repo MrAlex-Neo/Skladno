@@ -1,0 +1,16 @@
+.DS_Store
+*.apk
+*.aab
+*.ipa
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
+.env*
+__pycache__/
+venv/
+# снимок с телефона, личный
+/pano-iphone.jpg
