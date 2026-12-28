@@ -30,7 +30,7 @@
         "foregroundImage": "./assets/adaptive.png",
         "backgroundColor": "#D9371E"
       },
-      "versionCode": 3
+      "versionCode": 1
     },
     "plugins": [
       "expo-router",
