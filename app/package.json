@@ -14,6 +14,7 @@
     "ios:online": "npm run prebuild:ios && expo start --dev-client",
     "android:online": "npm run prebuild:android && expo run:android",
     "android:release": "npm run prebuild:android && expo run:android --variant release --device",
+    "android:publish": "sh scripts/publish-apk.sh",
     "types:check": "tsc --noEmit",
     "lint": "expo lint",
     "test": "vitest run",

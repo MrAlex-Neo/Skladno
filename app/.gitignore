@@ -11,4 +11,5 @@ expo-env.d.ts
 # родная часть модуля собирается, а OpenCV скачивает plugins/withOpenCV.js
 modules/*/android/build/
 modules/*/android/.cxx/
+modules/*/android/.gradle/
 modules/shelf-stitch/ios/vendor/
