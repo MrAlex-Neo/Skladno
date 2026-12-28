@@ -1,7 +1,7 @@
 import { useIsFocused } from 'expo-router'
 import { useEffect } from 'react'
 import { View } from 'react-native'
-import Animated, { cancelAnimation, Easing, useAnimatedProps, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated'
+import Animated, { cancelAnimation, Easing, useAnimatedProps, useReducedMotion, useSharedValue, withRepeat, withTiming, type SharedValue } from 'react-native-reanimated'
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg'
 
 import { useAccent } from './accent'
@@ -13,10 +13,10 @@ const MovingGradient = Animated.createAnimatedComponent(LinearGradient)
 type Point = readonly [number, number]
 
 /** За один круг проходит три волны и один порыв ветра, поэтому стык круга не виден. */
-const LOOP_MS = 5_700
+export const LOOP_MS = 5_700
 const WAVES = 3
 /** Поза, в которой логотип стоит, если в телефоне включено уменьшение движения. */
-const REST = 0.06
+export const REST = 0.06
 const TURN = 2 * Math.PI
 
 const line = (x1: number, y1: number, x2: number, y2: number, n: number): Point[] =>
@@ -38,8 +38,11 @@ const LETTER = [
   ...arc(56, 64.5, 9.5, -90, 90, 12), ...line(56, 74, 34, 74, 6),
 ]
 
-/** Сдвигает точки так, будто ветер дует слева. У рейки ткань закреплена, к низу сдвиг растёт. */
-function blow(points: Point[], phase: number) {
+/**
+ * Сдвигает точки так, будто ветер дует слева. У рейки ткань закреплена, к низу сдвиг растёт.
+ * down: насколько ценник развернулся из-под рейки, wind: сила ветра. В обычном логотипе оба равны 1.
+ */
+function blow(points: Point[], phase: number, down: number, wind: number) {
   'worklet'
   const gust = 1 + 0.3 * Math.sin(TURN * phase)
   let d = ''
@@ -47,8 +50,9 @@ function blow(points: Point[], phase: number) {
     const [x, y] = points[i]!
     const v = Math.max(0, (y - 20) / 76)
     const wave = TURN * ((x - 16) / 60 + v * 0.5 - WAVES * phase)
-    const px = x - 3 * v + 11 * Math.pow(v, 1.3) * gust + 4 * v * Math.sin(wave - 1)
-    const py = y + v * (5 * Math.sin(wave) - 5)
+    const px = x + wind * (11 * Math.pow(v, 1.3) * gust - 3 * v + 4 * v * Math.sin(wave - 1))
+    const flat = y + wind * v * (5 * Math.sin(wave) - 5)
+    const py = flat < 20 ? flat : 20 + (flat - 20) * down
     d += `${i ? 'L' : 'M'}${px.toFixed(2)} ${py.toFixed(2)}`
   }
   return d
@@ -65,25 +69,13 @@ const SHADES = Array.from({ length: 53 }, (_, i) => {
   return { at, color: light > 0 ? '#FFFFFF' : '#000000', opacity: Math.abs(light) * (light > 0 ? 0.18 : 0.2) }
 })
 
-/** Знак: ценник с буквой S висит на рейке и колышется на ветру, как флаг. */
-export function Logo({ size }: { size: number }) {
+type FlagProps = { size: number; phase: SharedValue<number>; down?: SharedValue<number>; wind?: SharedValue<number>; rail?: boolean }
+
+/** Сам рисунок. Движением управляет тот, кто его показывает: логотип или заставка. */
+export function Flag({ size, phase, down, wind, rail = true }: FlagProps) {
   const accent = useAccent()
-  // под другим экраном не двигаем: камере нужны все силы телефона
-  const focused = useIsFocused()
-  const still = useReducedMotion()
-  const phase = useSharedValue(REST)
-
-  useEffect(() => {
-    if (!focused || still) return
-    // продолжаем с того места, где остановились, чтобы не было рывка
-    const from = phase.value % 1
-    phase.value = from
-    phase.value = withRepeat(withTiming(from + 1, { duration: LOOP_MS, easing: Easing.linear }), -1)
-    return () => cancelAnimation(phase)
-  }, [focused, still, phase])
-
-  const tag = useAnimatedProps(() => ({ d: `${blow(TAG, phase.value)}Z` }))
-  const letter = useAnimatedProps(() => ({ d: blow(LETTER, phase.value) }))
+  const tag = useAnimatedProps(() => ({ d: `${blow(TAG, phase.value, down?.value ?? 1, wind?.value ?? 1)}Z` }))
+  const letter = useAnimatedProps(() => ({ d: blow(LETTER, phase.value, down?.value ?? 1, wind?.value ?? 1) }))
   const shade = useAnimatedProps(() => {
     const shift = (WAVES * phase.value) % 1
     return {
@@ -105,8 +97,27 @@ export function Logo({ size }: { size: number }) {
         <MovingPath animatedProps={tag} fill={accent} />
         <MovingPath animatedProps={letter} stroke={C.white} strokeWidth={11} />
         <MovingPath animatedProps={tag} fill="url(#shade)" />
-        <Path d="M4 6H96V20H4Z" fill={C.ink} />
+        {rail && <Path d="M4 6H96V20H4Z" fill={C.ink} />}
       </Svg>
     </View>
   )
+}
+
+/** Знак: ценник с буквой S висит на рейке и колышется на ветру, как флаг. */
+export function Logo({ size }: { size: number }) {
+  // под другим экраном не двигаем: камере нужны все силы телефона
+  const focused = useIsFocused()
+  const still = useReducedMotion()
+  const phase = useSharedValue(REST)
+
+  useEffect(() => {
+    if (!focused || still) return
+    // продолжаем с того места, где остановились, чтобы не было рывка
+    const from = phase.value % 1
+    phase.value = from
+    phase.value = withRepeat(withTiming(from + 1, { duration: LOOP_MS, easing: Easing.linear }), -1)
+    return () => cancelAnimation(phase)
+  }, [focused, still, phase])
+
+  return <Flag size={size} phase={phase} />
 }
